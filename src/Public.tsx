@@ -2,7 +2,8 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { api, useQ, dt, L, cl, Fi, toast, renderRichText, prefetch, primeCache } from './lib'
 import { InlineAdBanner, readSiteCache } from './Ads'
-const REL = ['বন্ধু', 'সহপাঠী', 'সহকর্মী', 'শিক্ষক', 'পরিচিত', 'আত্মীয়', 'অন্যান্য']
+const SITE_NAME = 'কুমিল্লা সরকারি পলিটেকনিক ইনস্টিটিউট প্রেসক্লাব'
+const REL = ['সাংবাদিক', 'সদস্য', 'শিক্ষক', 'শিক্ষার্থী', 'কর্মকর্তা', 'অতিথি', 'অন্যান্য']
 function FadeImg({ s, c = '', alt = '', eager = false }: any) {
   const [ok, setOk] = useState(false)
   const ref = useRef<HTMLImageElement>(null)
@@ -16,12 +17,12 @@ const Img = ({ s, c = '', alt = '', eager = false }: any) => s ? <FadeImg s={s} 
 const Sk = () => <div className="space-y-4 py-8"><div className="shimmer h-7 w-2/3" /><div className="shimmer h-52 w-full" /><div className="grid grid-cols-3 gap-4"><div className="shimmer h-4" /><div className="shimmer h-4" /><div className="shimmer h-4" /></div></div>
 const Empty = ({ m }: any) => <p className="py-16 text-center text-mute">{m}</p>
 const H = ({ t, to }: any) => <div className="flex items-end justify-between border-t-2 border-ink mt-10 mb-4 pt-2"><h2 className="text-2xl font-bold border-b-2 border-red">{t}</h2>{to && <Link to={to} className="text-red text-sm inline-flex items-center gap-0.5">সব দেখুন<Fi n="angle-small-right" /></Link>}</div>
-const JCard = ({ e, big, noImg }: any) => <Link to={L('/dinolipi', e.slug)} onMouseEnter={() => prefetch('/journal/' + encodeURIComponent(e.slug))} onFocus={() => prefetch('/journal/' + encodeURIComponent(e.slug))} className="block group">{!noImg && <div className="overflow-hidden"><Img s={e.cover_image} alt={e.title} eager={big} c={big ? 'h-48 sm:h-auto sm:aspect-[16/9]' : 'h-40 sm:h-auto sm:aspect-[16/10]'} /></div>}
-  <p className={'text-red text-sm ' + (noImg ? '' : 'mt-2')}>{e.categories?.name || 'দিনলিপি'} <span className="text-mute">• {dt(e.published_at)}</span></p>
+const JCard = ({ e, big, noImg }: any) => <Link to={L('/news', e.slug)} onMouseEnter={() => prefetch('/journal/' + encodeURIComponent(e.slug))} onFocus={() => prefetch('/journal/' + encodeURIComponent(e.slug))} className="block group">{!noImg && <div className="overflow-hidden"><Img s={e.cover_image} alt={e.title} eager={big} c={big ? 'h-48 sm:h-auto sm:aspect-[16/9]' : 'h-40 sm:h-auto sm:aspect-[16/10]'} /></div>}
+  <p className={'text-red text-sm ' + (noImg ? '' : 'mt-2')}>{e.categories?.name || 'সংবাদ'} <span className="text-mute">• {dt(e.published_at)}</span></p>
   <h3 className={'font-bold group-hover:text-red ' + (big ? 'text-2xl sm:text-3xl md:text-4xl leading-tight' : 'text-xl')}>{e.title}</h3><p className="text-mute line-clamp-3">{e.excerpt}</p></Link>
-const PCard = ({ p }: any) => <Link to={L('/manush', p.slug)} onMouseEnter={() => prefetch('/people/' + encodeURIComponent(p.slug))} onFocus={() => prefetch('/people/' + encodeURIComponent(p.slug))} className="block group"><div className="h-52 sm:h-auto sm:aspect-[4/5] overflow-hidden">{p.profile_image ? <img src={p.profile_image} loading="lazy" decoding="async" alt={p.name} className={'w-full h-full ' + (/\.png(\?|$)/i.test(p.profile_image) ? 'object-contain object-bottom' : 'object-cover object-top')} /> : <Img s={null} c="h-full" />}</div>
+const PCard = ({ p }: any) => <Link to={L('/people', p.slug)} onMouseEnter={() => prefetch('/people/' + encodeURIComponent(p.slug))} onFocus={() => prefetch('/people/' + encodeURIComponent(p.slug))} className="block group"><div className="h-52 sm:h-auto sm:aspect-[4/5] overflow-hidden">{p.profile_image ? <img src={p.profile_image} loading="lazy" decoding="async" alt={p.name} className={'w-full h-full ' + (/\.png(\?|$)/i.test(p.profile_image) ? 'object-contain object-bottom' : 'object-cover object-top')} /> : <Img s={null} c="h-full" />}</div>
   <h3 className="font-bold text-lg mt-2 group-hover:text-red">{p.name}</h3><p className="text-red text-sm">{p.relationship}{p.first_met_date && <span className="text-mute"> • {dt(p.first_met_date)}</span>}</p><p className="text-mute text-sm line-clamp-2">{p.introduction}</p></Link>
-const MCard = ({ m }: any) => <Link to={L('/smriti', m.slug)} onMouseEnter={() => prefetch('/memories/' + encodeURIComponent(m.slug))} onFocus={() => prefetch('/memories/' + encodeURIComponent(m.slug))} className="block group"><div className="overflow-hidden"><Img s={m.memory_gallery?.[0]?.image_url} alt={m.title} c="h-44 sm:h-auto sm:aspect-[4/3]" /></div>
+const MCard = ({ m }: any) => <Link to={L('/gallery', m.slug)} onMouseEnter={() => prefetch('/memories/' + encodeURIComponent(m.slug))} onFocus={() => prefetch('/memories/' + encodeURIComponent(m.slug))} className="block group"><div className="overflow-hidden"><Img s={m.memory_gallery?.[0]?.image_url} alt={m.title} c="h-44 sm:h-auto sm:aspect-[4/3]" /></div>
   <h3 className="font-bold text-lg mt-2 group-hover:text-red">{m.title}</h3><p className="text-mute text-sm">{dt(m.event_date)}</p></Link>
 const Grid = ({ c, children }: any) => <div className={'grid gap-6 grid-cols-1 sm:grid-cols-2 ' + c}>{children}</div>
 
@@ -47,12 +48,12 @@ export function Home() {
   const side = r.slice(0, 4)
   return <div>
     {f ? (side.length ? <section className="grid lg:grid-cols-3 gap-8 py-6"><div className="lg:col-span-2"><JCard e={f} big /></div>
-      <aside className="lg:border-l lg:border-line lg:pl-6 divide-y divide-line">{side.map((e: any) => <div key={e.id} className="py-3 first:pt-0"><JCard e={e} noImg /></div>)}</aside></section>
+      <aside className="lg:border-l lg:border-line lg:pl-6"><div className="flex items-center justify-between border-b-2 border-red pb-1.5 mb-3"><h2 className="text-lg font-bold text-red">সাম্প্রতিক সংবাদ</h2><Link to="/news" className="text-xs text-red inline-flex items-center gap-0.5">সব দেখুন<Fi n="angle-small-right" /></Link></div><div className="divide-y divide-line">{side.map((e: any) => <div key={e.id} className="py-3 first:pt-0"><JCard e={e} noImg /></div>)}</div></aside></section>
       : <section className="py-6"><JCard e={f} big /></section>)
-      : <Empty m="এখনো কোনো লেখা প্রকাশিত হয়নি। প্রশাসক প্যানেল থেকে প্রথম লেখাটি যোগ করুন।" />}
-    {r.length > 4 && <><H t="সাম্প্রতিক দিনলিপি" to="/dinolipi" /><Grid c="md:grid-cols-3">{r.slice(4).map((e: any) => <JCard key={e.id} e={e} />)}</Grid></>}
-    <H t="মানুষের আলোকচিত্র" to="/manush" />{p?.length ? <Grid c="md:grid-cols-3 lg:grid-cols-4">{p.map((x: any) => <PCard key={x.id} p={x} />)}</Grid> : <Empty m="এখনো কোনো মানুষের প্রোফাইল যোগ করা হয়নি।" />}
-    <H t="সাম্প্রতিক স্মৃতি" to="/smriti" />{m?.length ? <Grid c="lg:grid-cols-4">{m.map((x: any) => <MCard key={x.id} m={x} />)}</Grid> : <Empty m="এখনো কোনো স্মৃতি যোগ করা হয়নি।" />}
+      : <Empty m="এখনো কোনো সংবাদ প্রকাশিত হয়নি। প্রশাসক প্যানেল থেকে প্রথম সংবাদটি যোগ করুন।" />}
+    {r.length > 4 && <><H t="আরও সাম্প্রতিক সংবাদ" to="/news" /><Grid c="md:grid-cols-3">{r.slice(4).map((e: any) => <JCard key={e.id} e={e} />)}</Grid></>}
+    <H t="সদস্য ও ব্যক্তিত্ব" to="/people" />{p?.length ? <Grid c="md:grid-cols-3 lg:grid-cols-4">{p.map((x: any) => <PCard key={x.id} p={x} />)}</Grid> : <Empty m="এখনো কোনো প্রোফাইল যোগ করা হয়নি।" />}
+    <H t="ছবির গ্যালারি" to="/gallery" />{m?.length ? <Grid c="lg:grid-cols-4">{m.map((x: any) => <MCard key={x.id} m={x} />)}</Grid> : <Empty m="এখনো কোনো ছবি যোগ করা হয়নি।" />}
   </div>
 }
 
@@ -62,12 +63,12 @@ export function Journal() {
   const y = new Date().getFullYear()
   const jUrl = `/journal?limit=${lim + 1}&q=${encodeURIComponent(q)}&cat=${cat}&year=${yr}`
   const rows = useQ(() => api(jUrl), [q, cat, yr, lim], jUrl)
-  return <div className="py-6"><h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4">আমার দিনলিপি</h2>
+  return <div className="py-6"><h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4">সাম্প্রতিক সংবাদ</h2>
     <div className="grid md:grid-cols-3 gap-3 mb-6 pb-4 border-b border-line">
-      <input className="inp" placeholder="শিরোনাম বা লেখায় খুঁজুন…" aria-label="অনুসন্ধান" value={q} onChange={e => { setQ(e.target.value); setLim(9) }} />
+      <input className="inp" placeholder="শিরোনাম বা সংবাদে খুঁজুন…" aria-label="অনুসন্ধান" value={q} onChange={e => { setQ(e.target.value); setLim(9) }} />
       <select className="inp" aria-label="বিভাগ" value={cat} onChange={e => setCat(e.target.value)}><option value="">সব বিভাগ</option>{cats?.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
       <select className="inp" aria-label="বছর" value={yr} onChange={e => setYr(e.target.value)}><option value="">সব বছর</option>{Array.from({ length: 10 }, (_, i) => y - i).map(v => <option key={v} value={v}>{new Date(v, 5).toLocaleDateString('bn-BD', { year: 'numeric' })}</option>)}</select></div>
-    {rows === undefined ? <Sk /> : !rows.length ? <Empty m="কোনো লেখা পাওয়া যায়নি।" /> : <><Grid c="md:grid-cols-3">{rows.slice(0, lim).map((e: any) => <JCard key={e.id} e={e} />)}</Grid>
+    {rows === undefined ? <Sk /> : rows === null ? <Empty m="সংবাদ লোড করা যায়নি। সার্ভার চালু আছে কি না দেখুন।" /> : !rows.length ? <Empty m="কোনো সংবাদ পাওয়া যায়নি।" /> : <><Grid c="md:grid-cols-3">{rows.slice(0, lim).map((e: any) => <JCard key={e.id} e={e} />)}</Grid>
       {rows.length > lim && <div className="text-center mt-8"><button className="btn2" onClick={() => setLim(lim + 9)}>আরও দেখুন</button></div>}</>}</div>
 }
 
@@ -78,9 +79,9 @@ export function Article() {
   const relUrl = a ? `/journal?limit=3&cat=${a.category_id || ''}&exclude=${a.id}` : ''
   const rel = useQ(() => a ? api(relUrl) : [], [a?.id], relUrl || undefined)
   if (a === undefined) return <Sk />; if (!a) return <NotFound />
-  const badge = a.categories?.name ? `আমার দিনলিপি • ${a.categories.name}` : 'আমার দিনলিপি'
+  const badge = a.categories?.name ? `সংবাদ • ${a.categories.name}` : 'সংবাদ'
   return <EditorialSheet
-    breadcrumb={<><Link to="/">প্রচ্ছদ</Link> / <Link to="/dinolipi">দিনলিপি</Link>{a.categories?.name && <> / {a.categories.name}</>}</>}
+    breadcrumb={<><Link to="/">প্রচ্ছদ</Link> / <Link to="/news">সাম্প্রতিক সংবাদ</Link>{a.categories?.name && <> / {a.categories.name}</>}</>}
     badge={badge}
     dateText={dt(a.published_at)}
     headline={a.title}
@@ -88,14 +89,14 @@ export function Article() {
     byline={a.byline}
     body={a.content || ''}
     image={a.cover_image}
-    captionTitle={a.categories?.name || 'আমার দিনলিপি'}
+    captionTitle={a.categories?.name || 'সংবাদ'}
     captionSub={a.photo_credit}
     captionMeta={dt(a.published_at)}
-    fileSlug={a.slug || 'dinolipi'}
-    footerLabel="আমার দিনলিপি"
+    fileSlug={a.slug || 'cgpi-pressclub-news'}
+    footerLabel="সংবাদ"
   >
-    {!!a.journal_people?.filter((x: any) => x.people).length && <p className="mt-8 pt-3 border-t border-line">এই লেখায় যাঁরা: {a.journal_people.filter((x: any) => x.people).map((x: any) => <Link key={x.people.slug} className="text-red mr-3" to={L('/manush', x.people.slug)}>{x.people.name}</Link>)}</p>}
-    {!!rel?.length && <><H t="আরও পড়ুন" /><Grid c="md:grid-cols-3">{rel.map((e: any) => <JCard key={e.id} e={e} />)}</Grid></>}
+    {!!a.journal_people?.filter((x: any) => x.people).length && <p className="mt-8 pt-3 border-t border-line">এই সংবাদে যাঁরা: {a.journal_people.filter((x: any) => x.people).map((x: any) => <Link key={x.people.slug} className="text-red mr-3" to={L('/people', x.people.slug)}>{x.people.name}</Link>)}</p>}
+    {!!rel?.length && <><H t="আরও সংবাদ" /><Grid c="md:grid-cols-3">{rel.map((e: any) => <JCard key={e.id} e={e} />)}</Grid></>}
   </EditorialSheet>
 }
 
@@ -103,11 +104,11 @@ export function People() {
   const [q, setQ] = useState(''); const [rl, setRl] = useState(''); const [so, setSo] = useState('created_at')
   const pUrl = `/people?q=${encodeURIComponent(q)}&rel=${encodeURIComponent(rl)}&sort=${so}`
   const rows = useQ(() => api(pUrl), [q, rl, so], pUrl)
-  return <div className="py-6"><h2 className="text-2xl sm:text-3xl md:text-4xl font-bold">আমার জীবনের মানুষগুলো</h2><p className="text-mute text-base sm:text-lg mb-4">প্রতিটি মানুষ একটি গল্প, প্রতিটি গল্প একটি স্মৃতি।</p>
-    <div className="grid md:grid-cols-[2fr_1fr] gap-3 mb-3"><input className="inp" aria-label="অনুসন্ধান" placeholder="নাম, ডাকনাম বা বিবরণে খুঁজুন…" value={q} onChange={e => setQ(e.target.value)} />
-      <select className="inp" aria-label="সাজান" value={so} onChange={e => setSo(e.target.value)}><option value="created_at">সম্প্রতি যোগ করা</option><option value="name">বর্ণানুক্রমে</option><option value="first_met_date">প্রথম দেখার তারিখ</option></select></div>
+  return <div className="py-6"><h2 className="text-2xl sm:text-3xl md:text-4xl font-bold">সদস্য ও ব্যক্তিত্ব</h2><p className="text-mute text-base sm:text-lg mb-4">প্রেসক্লাব সদস্য, শিক্ষক ও ক্যাম্পাসের বিশিষ্ট ব্যক্তিবর্গ।</p>
+    <div className="grid md:grid-cols-[2fr_1fr] gap-3 mb-3"><input className="inp" aria-label="অনুসন্ধান" placeholder="নাম, পদবি বা বিবরণে খুঁজুন…" value={q} onChange={e => setQ(e.target.value)} />
+      <select className="inp" aria-label="সাজান" value={so} onChange={e => setSo(e.target.value)}><option value="created_at">সম্প্রতি যোগ করা</option><option value="name">বর্ণানুক্রমে</option><option value="first_met_date">যুক্ত হওয়ার তারিখ</option></select></div>
     <div className="flex flex-wrap gap-1.5 sm:gap-2 mb-6 pb-4 border-b border-line">{['', ...REL].map(r => <button key={r} onClick={() => setRl(r)} className={'px-2.5 sm:px-3 py-1 text-sm sm:text-base border ' + (rl === r ? 'bg-red text-white border-red' : 'border-line')}>{r || 'সবাই'}</button>)}</div>
-    {rows === undefined ? <Sk /> : !rows.length ? <Empty m="কাউকে পাওয়া যায়নি।" /> : <Grid c="md:grid-cols-3 lg:grid-cols-4">{rows.map((p: any) => <PCard key={p.id} p={p} />)}</Grid>}</div>
+    {rows === undefined ? <Sk /> : rows === null ? <Empty m="তথ্য লোড করা যায়নি। সার্ভার চালু আছে কি না দেখুন।" /> : !rows.length ? <Empty m="কাউকে পাওয়া যায়নি।" /> : <Grid c="md:grid-cols-3 lg:grid-cols-4">{rows.map((p: any) => <PCard key={p.id} p={p} />)}</Grid>}</div>
 }
 
 function splitBodySegments(rawBody: string, autoInline: boolean) {
@@ -143,12 +144,12 @@ function BroadsheetCard({
     <div className={'text-center pt-4 pb-2 border-b-4 border-double border-ink flex items-center justify-center gap-3 ' + (desktop ? 'px-5' : 'px-4 sm:px-5')}>
       {site?.logo ? (
         site.logo_mode === 'replace' ? (
-          <img src={site.logo} alt="দ্য তালুকদার টাইমস" className={(desktop ? 'h-12' : 'h-10 md:h-12') + ' w-auto object-contain'} />
+          <img src={site.logo} alt={SITE_NAME} className={(desktop ? 'h-12' : 'h-10 md:h-12') + ' w-auto object-contain'} />
         ) : (
-          <><img src={site.logo} alt="" className={(desktop ? 'h-9' : 'h-7 md:h-9') + ' w-auto object-contain'} /><span className={(desktop ? 'text-3xl' : 'text-2xl md:text-3xl') + ' font-bold tracking-wide text-red'}>দ্য তালুকদার টাইমস</span></>
+          <><img src={site.logo} alt="" className={(desktop ? 'h-9' : 'h-7 md:h-9') + ' w-auto object-contain'} /><span className={(desktop ? 'text-2xl' : 'text-lg sm:text-xl md:text-2xl') + ' font-bold tracking-wide text-red'}>{SITE_NAME}</span></>
         )
       ) : (
-        <span className={(desktop ? 'text-3xl' : 'text-2xl md:text-3xl') + ' font-bold tracking-wide text-red'}>দ্য তালুকদার টাইমস</span>
+        <span className={(desktop ? 'text-2xl' : 'text-lg sm:text-xl md:text-2xl') + ' font-bold tracking-wide text-red'}>{SITE_NAME}</span>
       )}
     </div>
     <div className={'border-b border-line bg-off flex flex-wrap items-center justify-between gap-2 ' + (desktop ? 'px-8' : 'px-4 sm:px-5 md:px-8')}>
@@ -189,8 +190,8 @@ function BroadsheetCard({
     </div>
 
     <div className={'bg-ink text-white text-xs py-2 flex flex-wrap justify-between items-center gap-2 ' + (desktop ? 'px-8' : 'px-4 sm:px-5 md:px-8')}>
-      <span>{dateText || 'দ্য তালুকদার টাইমস'}</span>
-      <span>দ্য তালুকদার টাইমস • {footerLabel}</span>
+      <span>{dateText || SITE_NAME}</span>
+      <span>{SITE_NAME} • {footerLabel}</span>
     </div>
   </div>
 }
@@ -252,7 +253,7 @@ function EditorialSheet({
           dataUrl = await toJpeg(el, { ...opts, skipFonts: true })
         }
         if (!dataUrl || dataUrl === 'data:,') throw new Error('empty')
-        const base = (fileSlug || 'the-talukder-times').replace(/[\\/:*?"<>|]/g, '-')
+        const base = (fileSlug || 'cgpi-pressclub').replace(/[\\/:*?"<>|]/g, '-')
         if (dl === 'jpg') {
           triggerBlobDownload(dataUrlToBlob(dataUrl), base + '.jpg')
         } else {
@@ -295,24 +296,24 @@ export function Person() {
   if (p === undefined) return <Sk />; if (!p) return <NotFound />
   const ms = (p.memory_people || []).map((x: any) => x.memories).filter((x: any) => x), js = (p.journal_people || []).map((x: any) => x.journal_entries).filter((x: any) => x)
   return <EditorialSheet
-    breadcrumb={<><Link to="/">প্রচ্ছদ</Link> / <Link to="/manush">জীবনের মানুষ</Link> / {p.name}</>}
-    badge={`জীবনের মানুষ${p.relationship ? ` • ${p.relationship}` : ''}`}
+    breadcrumb={<><Link to="/">প্রচ্ছদ</Link> / <Link to="/people">সদস্য ও ব্যক্তিত্ব</Link> / {p.name}</>}
+    badge={`সদস্য ও ব্যক্তিত্ব${p.relationship ? ` • ${p.relationship}` : ''}`}
     dateText={dt(p.first_met_date)}
     headline={p.headline || p.name}
-    subtitle={p.nickname ? `ডাকনাম: ${p.nickname}` : ''}
+    subtitle={p.nickname ? `পদবি / পরিচিতি: ${p.nickname}` : ''}
     quote={p.introduction}
     byline={p.byline}
     body={p.biography || ''}
     image={p.profile_image}
     captionTitle={p.name}
     captionSub={p.photo_credit || p.relationship}
-    captionMeta={p.first_met_date ? `প্রথম দেখা: ${dt(p.first_met_date)}` : ''}
-    fileSlug={p.slug || p.name || 'jiboner-manush'}
-    footerLabel="জীবনের মানুষ"
+    captionMeta={p.first_met_date ? `যুক্ত হওয়ার তারিখ: ${dt(p.first_met_date)}` : ''}
+    fileSlug={p.slug || p.name || 'cgpi-pressclub-member'}
+    footerLabel="সদস্য ও ব্যক্তিত্ব"
   >
     {!!p.person_gallery?.length && <><H t="আলোকচিত্র" /><Grid c="md:grid-cols-3">{p.person_gallery.map((g: any) => <figure key={g.id}><Img s={g.image_url} alt={g.caption || p.name} c="h-44 sm:h-auto sm:aspect-[4/3]" />{g.caption && <figcaption className="text-sm text-mute pt-1.5">{g.caption}</figcaption>}</figure>)}</Grid></>}
-    {!!ms.length && <><H t="সম্পর্কিত স্মৃতি" /><ul>{ms.map((m: any) => <li key={m.slug}><Link className="text-red" to={L('/smriti', m.slug)}>{m.title}</Link></li>)}</ul></>}
-    {!!js.length && <><H t="যে লেখায় এঁর কথা আছে" /><ul>{js.map((m: any) => <li key={m.slug}><Link className="text-red" to={L('/dinolipi', m.slug)}>{m.title}</Link></li>)}</ul></>}
+    {!!ms.length && <><H t="সম্পর্কিত গ্যালারি" /><ul>{ms.map((m: any) => <li key={m.slug}><Link className="text-red" to={L('/gallery', m.slug)}>{m.title}</Link></li>)}</ul></>}
+    {!!js.length && <><H t="যে সংবাদে এঁর কথা আছে" /><ul>{js.map((m: any) => <li key={m.slug}><Link className="text-red" to={L('/news', m.slug)}>{m.title}</Link></li>)}</ul></>}
   </EditorialSheet>
 }
 
@@ -320,10 +321,10 @@ export function Memories() {
   const [yr, setYr] = useState(''); const [q, setQ] = useState(''); const y = new Date().getFullYear()
   const mUrl = `/memories?q=${encodeURIComponent(q)}&year=${yr}`
   const rows = useQ(() => api(mUrl), [yr, q], mUrl)
-  return <div className="py-6"><h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4">স্মৃতির অ্যালবাম</h2><div className="grid md:grid-cols-[2fr_1fr] gap-3 mb-6 pb-4 border-b border-line">
-    <input className="inp" aria-label="অনুসন্ধান" placeholder="স্মৃতি খুঁজুন…" value={q} onChange={e => setQ(e.target.value)} />
+  return <div className="py-6"><h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4">ছবির গ্যালারি</h2><div className="grid md:grid-cols-[2fr_1fr] gap-3 mb-6 pb-4 border-b border-line">
+    <input className="inp" aria-label="অনুসন্ধান" placeholder="ছবির অ্যালবাম খুঁজুন…" value={q} onChange={e => setQ(e.target.value)} />
     <select className="inp" aria-label="বছর" value={yr} onChange={e => setYr(e.target.value)}><option value="">সব বছর</option>{Array.from({ length: 30 }, (_, i) => y - i).map(v => <option key={v} value={v}>{new Date(v, 5).toLocaleDateString('bn-BD', { year: 'numeric' })}</option>)}</select></div>
-    {rows === undefined ? <Sk /> : !rows.length ? <Empty m="কোনো স্মৃতি পাওয়া যায়নি।" /> : <Grid c="md:grid-cols-3">{rows.map((m: any) => <MCard key={m.id} m={m} />)}</Grid>}</div>
+    {rows === undefined ? <Sk /> : rows === null ? <Empty m="গ্যালারি লোড করা যায়নি। সার্ভার চালু আছে কি না দেখুন।" /> : !rows.length ? <Empty m="কোনো ছবি বা অ্যালবাম পাওয়া যায়নি।" /> : <Grid c="md:grid-cols-3">{rows.map((m: any) => <MCard key={m.id} m={m} />)}</Grid>}</div>
 }
 
 export function Memory() {
@@ -333,8 +334,8 @@ export function Memory() {
   if (m === undefined) return <Sk />; if (!m) return <NotFound />
   const lead = m.memory_gallery?.[0]
   return <EditorialSheet
-    breadcrumb={<><Link to="/">প্রচ্ছদ</Link> / <Link to="/smriti">স্মৃতি</Link> / {m.title}</>}
-    badge="স্মৃতির অ্যালবাম"
+    breadcrumb={<><Link to="/">প্রচ্ছদ</Link> / <Link to="/gallery">ছবির গ্যালারি</Link> / {m.title}</>}
+    badge="ছবির গ্যালারি"
     dateText={dt(m.event_date)}
     headline={m.title}
     quote={m.excerpt}
@@ -344,45 +345,45 @@ export function Memory() {
     captionTitle={m.title}
     captionSub={m.photo_credit || lead?.caption}
     captionMeta={dt(m.event_date)}
-    fileSlug={m.slug || 'smriti'}
-    footerLabel="স্মৃতির অ্যালবাম"
+    fileSlug={m.slug || 'gallery'}
+    footerLabel="ছবির গ্যালারি"
   >
-    {!!(m.memory_people || []).filter((x: any) => x.people).length && <p className="mt-6 pt-3 border-t border-line">সঙ্গে ছিলেন: {m.memory_people.filter((x: any) => x.people).map((x: any) => <Link key={x.people.slug} className="text-red mr-3" to={L('/manush', x.people.slug)}>{x.people.name}</Link>)}</p>}
-    {!!m.memory_gallery?.length && <><H t="স্মৃতির ছবি" /><div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mt-4">{m.memory_gallery.map((g: any) => <figure key={g.id}><Img s={g.image_url} alt={g.caption || m.title} c="h-44 sm:h-auto sm:aspect-[4/3]" />{g.caption && <figcaption className="text-sm text-mute pt-1.5">{g.caption}</figcaption>}</figure>)}</div></>}
+    {!!(m.memory_people || []).filter((x: any) => x.people).length && <p className="mt-6 pt-3 border-t border-line">সংশ্লিষ্ট ব্যক্তিবর্গ: {m.memory_people.filter((x: any) => x.people).map((x: any) => <Link key={x.people.slug} className="text-red mr-3" to={L('/people', x.people.slug)}>{x.people.name}</Link>)}</p>}
+    {!!m.memory_gallery?.length && <><H t="গ্যালারির ছবি" /><div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mt-4">{m.memory_gallery.map((g: any) => <figure key={g.id}><Img s={g.image_url} alt={g.caption || m.title} c="h-44 sm:h-auto sm:aspect-[4/3]" />{g.caption && <figcaption className="text-sm text-mute pt-1.5">{g.caption}</figcaption>}</figure>)}</div></>}
   </EditorialSheet>
 }
 
 export function Search() {
   const [sp] = useSearchParams(); const q = cl(sp.get('q') || '')
   const r = useQ(() => api('/search?q=' + encodeURIComponent(q)), [q])
-  return <div className="py-6"><h2 className="text-2xl sm:text-3xl font-bold">“{q}” — অনুসন্ধানের ফলাফল</h2>{r === undefined ? <Sk /> : !(r.j.length + r.p.length + r.m.length) ? <Empty m="কিছু পাওয়া যায়নি। অন্য শব্দে চেষ্টা করুন।" /> : <>
-    {!!r.j.length && <><H t="দিনলিপি" /><Grid c="md:grid-cols-3">{r.j.map((e: any) => <JCard key={e.id} e={e} />)}</Grid></>}
-    {!!r.p.length && <><H t="মানুষ" /><Grid c="md:grid-cols-3 lg:grid-cols-4">{r.p.map((e: any) => <PCard key={e.id} p={e} />)}</Grid></>}
-    {!!r.m.length && <><H t="স্মৃতি" /><Grid c="md:grid-cols-3">{r.m.map((e: any) => <MCard key={e.id} m={e} />)}</Grid></>}</>}</div>
+  return <div className="py-6"><h2 className="text-2xl sm:text-3xl font-bold">“{q}” — অনুসন্ধানের ফলাফল</h2>{r === undefined ? <Sk /> : !r || !((r.j?.length || 0) + (r.p?.length || 0) + (r.m?.length || 0)) ? <Empty m="কিছু পাওয়া যায়নি। অন্য শব্দে চেষ্টা করুন।" /> : <>
+    {!!r.j?.length && <><H t="সংবাদ" /><Grid c="md:grid-cols-3">{r.j.map((e: any) => <JCard key={e.id} e={e} />)}</Grid></>}
+    {!!r.p?.length && <><H t="সদস্য ও ব্যক্তিত্ব" /><Grid c="md:grid-cols-3 lg:grid-cols-4">{r.p.map((e: any) => <PCard key={e.id} p={e} />)}</Grid></>}
+    {!!r.m?.length && <><H t="ছবির গ্যালারি" /><Grid c="md:grid-cols-3">{r.m.map((e: any) => <MCard key={e.id} m={e} />)}</Grid></>}</>}</div>
 }
-const DEFAULT_ABOUT_BIO = `দ্য তালুকদার টাইমস একটি ব্যক্তিগত ডিজিটাল সংবাদপত্র, দিনলিপি ও স্মৃতিকথার সংগ্রহশালা। প্রতিদিনের সাধারণ মুহূর্ত, গভীর ভাবনা, ভ্রমণ এবং জীবনের নানা অভিজ্ঞতাকে ঐতিহ্যবাহী বাংলা খবরের কাগজের আদলে সাজিয়ে রাখার জন্য এই ওয়েবসাইটটি তৈরি করা হয়েছে।
+const DEFAULT_ABOUT_BIO = `কুমিল্লা সরকারি পলিটেকনিক ইনস্টিটিউট প্রেসক্লাব একটি ডিজিটাল ক্যাম্পাস সংবাদপত্র ও সাংবাদিকতা প্ল্যাটফর্ম। ক্যাম্পাসের সাম্প্রতিক ঘটনা, শিক্ষা ও প্রযুক্তিবিষয়ক সংবাদ, শিক্ষার্থীদের অর্জন এবং গুরুত্বপূর্ণ তথ্যসমূহ ঐতিহ্যবাহী বাংলা সংবাদপত্রের আদলে পাঠকদের সামনে তুলে ধরাই আমাদের মূল লক্ষ্য।
 
-<h4>আমার দিনলিপি</h4>
-এই অংশে প্রতিদিনের ডায়েরি, জীবনের ছোট-বড় গল্প, অভিজ্ঞতা, শিক্ষা ও উপলব্ধি এবং ভ্রমণের বৃত্তান্ত বিভাগ অনুযায়ী সংরক্ষণ করা হয়। প্রতিটি লেখা পত্রিকার কলামের মতো সাজানো থাকে এবং লেখার মাঝখানেও ছবি ও উপ-শিরোনাম যুক্ত করা যায়।
+<h4>সংবাদ</h4>
+এই বিভাগে ক্যাম্পাস সংবাদ, জাতীয় ও শিক্ষাবিষয়ক খবর, প্রযুক্তি, খেলাধুলা, মতামত এবং বিশেষ প্রতিবেদন ক্যাটাগরি অনুযায়ী প্রকাশিত হয়। প্রতিটি সংবাদ পত্রিকার কলামের মতো সাজানো থাকে এবং লেখার মাঝে ছবি ও উপ-শিরোনাম যুক্ত করা যায়।
 
-<h4>জীবনের মানুষ</h4>
-আমাদের জীবনকে যাঁরা অর্থবহ করে তোলেন — পরিবার, বন্ধু, শিক্ষক, সহপাঠী, সহকর্মী ও কাছের মানুষেরা — তাঁদের নিয়ে লেখা বিশেষ ফিচার, উদ্ধৃতি ও প্রতিকৃতি এই অংশে সংরক্ষিত থাকে।
+<h4>সদস্য ও ব্যক্তিত্ব</h4>
+কুমিল্লা সরকারি পলিটেকনিক ইনস্টিটিউট প্রেসক্লাবের সদস্য, সংবাদকর্মী, শিক্ষক, কৃতি শিক্ষার্থী ও ক্যাম্পাসের বিশিষ্ট ব্যক্তিবর্গের পরিচিতি, সাক্ষাৎকার ও বিশেষ ফিচার এই অংশে সংরক্ষিত থাকে।
 
-<h4>স্মৃতির অ্যালবাম</h4>
-জীবনের বিশেষ মুহূর্ত, আনন্দঘন দিন এবং অবিস্মরণীয় ঘটনার ছবি ও গল্পগুলো তারিখ অনুযায়ী স্মৃতির অ্যালবামে সাজিয়ে রাখা হয়, যাতে সময়ের সঙ্গে সঙ্গে কোনো স্মৃতি হারিয়ে না যায়।
+<h4>ছবির গ্যালারি</h4>
+ক্যাম্পাসের বিশেষ অনুষ্ঠান, সেমিনার, সাংস্কৃতিক আয়োজন ও গুরুত্বপূর্ণ মুহূর্তের আলোকচিত্র এবং প্রতিবেদন তারিখ অনুযায়ী ছবির গ্যালারিতে সংরক্ষণ করা হয়।
 
 <h4>সংরক্ষণ ও ডাউনলোড</h4>
-এই ওয়েবসাইটের প্রতিটি লেখা, মানুষের গল্প, স্মৃতি এবং পরিচিতি পাতা যেকোনো ডিভাইস — মোবাইল হোক বা ডেস্কটপ — থেকে সরাসরি ডেস্কটপ পত্রিকার পাতার আদলে JPG ছবি ও PDF ফাইল হিসেবে ডাউনলোড ও সংরক্ষণ করা যায়।`
+এই পোর্টালের প্রতিটি সংবাদ, ফিচার, গ্যালারি এবং পরিচিতি পাতা মোবাইল বা ডেস্কটপ থেকে সরাসরি পত্রিকার পাতার আদলে JPG ছবি ও PDF ফাইল হিসেবে ডাউনলোড ও সংরক্ষণ করা যায়।`
 
 export function About() {
   const a = useQ(() => api('/about'), [], '/about')
   if (a === undefined) return <Sk />
-  const name = a?.name || 'দ্য তালুকদার টাইমস'
-  const quote = a?.tagline || 'জীবনের প্রতিটি দিন, প্রিয় মানুষ এবং অমূল্য স্মৃতিগুলোকে খবরের কাগজের পাতায় চিরস্থায়ী করে রাখার ব্যক্তিগত আর্কাইভ।'
+  const name = a?.name || SITE_NAME
+  const quote = a?.tagline || 'কুমিল্লা সরকারি পলিটেকনিক ইনস্টিটিউটের ক্যাম্পাস সংবাদ, শিক্ষার্থীদের কণ্ঠস্বর ও বস্তুনিষ্ঠ সাংবাদিকতার বিশ্বস্ত ডিজিটাল মাধ্যম।'
   const bio = a?.bio || DEFAULT_ABOUT_BIO
   return <EditorialSheet
-    breadcrumb={<><Link to="/">প্রচ্ছদ</Link> / আমার সম্পর্কে</>}
-    badge="আমার সম্পর্কে"
+    breadcrumb={<><Link to="/">প্রচ্ছদ</Link> / আমাদের সম্পর্কে</>}
+    badge="আমাদের সম্পর্কে"
     dateText={a?.location}
     headline={name}
     quote={quote}
@@ -391,8 +392,8 @@ export function About() {
     captionTitle={name}
     captionSub={a?.location}
     captionMeta={a?.email}
-    fileSlug="amar-shomporke"
-    footerLabel="আমার সম্পর্কে"
+    fileSlug="amader-shomporke"
+    footerLabel="আমাদের সম্পর্কে"
   />
 }
 export const NotFound = () => <div className="text-center py-24"><h2 className="text-7xl font-bold text-red">৪০৪</h2><p className="text-xl my-3">দুঃখিত, এই পাতাটি খুঁজে পাওয়া যায়নি।</p><Link to="/" className="btn inline-flex items-center gap-1.5"><Fi n="home" />প্রচ্ছদে ফিরুন</Link></div>

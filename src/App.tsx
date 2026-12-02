@@ -1,12 +1,25 @@
 import { BrowserRouter, Routes, Route, Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { Component, lazy, Suspense, useEffect, useState } from 'react'
 import { Home, Journal, Article, People, Person, Memories, Memory, Search, About, NotFound } from './Public'
 import { HeaderAd, readSiteCache } from './Ads'
 import { Toasts, Fi, api, primeCache } from './lib'
 
+class ErrBoundary extends Component<{ children: any }, { err: boolean }> {
+  state = { err: false }
+  static getDerivedStateFromError() { return { err: true } }
+  render() {
+    return this.state.err
+      ? <div className="text-center py-20 px-4"><h2 className="text-3xl font-bold text-red">কিছু একটা সমস্যা হয়েছে</h2><p className="text-mute my-3">দয়া করে পাতাটি রিলোড করুন অথবা প্রচ্ছদে ফিরে যান।</p><a href="/" className="btn inline-flex items-center gap-1.5"><Fi n="home" />প্রচ্ছদে ফিরুন</a></div>
+      : this.props.children
+  }
+}
+
 const Login = lazy(() => import('./Admin').then(m => ({ default: m.Login })))
 const Admin = lazy(() => import('./Admin').then(m => ({ default: m.Admin })))
-const nav = [['/', 'প্রচ্ছদ', 'home'], ['/dinolipi', 'আমার দিনলিপি', 'book-open-cover'], ['/manush', 'জীবনের মানুষ', 'users'], ['/smriti', 'স্মৃতির অ্যালবাম', 'picture'], ['/about', 'আমার সম্পর্কে', 'info']]
+const Photocard = lazy(() => import('./Photocard').then(m => ({ default: m.Photocard })))
+const SITE_NAME = 'কুমিল্লা সরকারি পলিটেকনিক ইনস্টিটিউট প্রেসক্লাব'
+const SITE_TAGLINE = 'সত্য, বস্তুনিষ্ঠতা ও ক্যাম্পাস সংবাদে নিবেদিত'
+const nav = [['/', 'প্রচ্ছদ', 'home'], ['/news', 'সাম্প্রতিক সংবাদ', 'book-open-cover'], ['/people', 'সদস্য ও ব্যক্তিত্ব', 'users'], ['/gallery', 'ছবির গ্যালারি', 'picture'], ['/about', 'আমাদের সম্পর্কে', 'info']]
 
 function Layout() {
   const [o, setO] = useState(false); const [s, setS] = useState(false)
@@ -45,24 +58,24 @@ function Layout() {
   return <div>
     <header className="max-w-6xl mx-auto px-4">
       <div className="flex flex-wrap justify-between items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-mute py-2 border-b border-line"><span className="inline-flex items-center gap-1.5"><Fi n="calendar-day" />{d}</span><Link to="/admin" className="hover:text-red inline-flex items-center gap-1.5"><Fi n="user-lock" />প্রশাসক প্রবেশ</Link></div>
-      <div className="py-4 border-b-4 border-double border-ink flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div className="text-left">
+      <div className="pt-6 sm:pt-8 pb-4 border-b-4 border-double border-ink flex flex-col md:flex-row md:items-start md:justify-between gap-3 md:gap-4">
+        <div className="text-left min-w-0">
           {site?.logo ? (
             site.logo_mode === 'replace' ? (
-              <Link to="/" className="inline-block">
-                <h1 className="sr-only">দ্য তালুকদার টাইমস</h1>
-                <img src={site.logo} alt="দ্য তালুকদার টাইমস" fetchPriority="high" decoding="async" className="h-14 sm:h-20 md:h-24 w-auto max-w-[300px] sm:max-w-[440px] object-contain" />
+              <Link to="/" className="block leading-none max-w-full">
+                <h1 className="sr-only">{SITE_NAME}</h1>
+                <img src={site.logo} alt={SITE_NAME} fetchPriority="high" decoding="async" className="block h-14 sm:h-20 md:h-24 w-auto max-w-full sm:max-w-[440px] object-contain object-left-top" />
               </Link>
             ) : (
-              <Link to="/" className="inline-flex items-center gap-3 sm:gap-4">
-                <img src={site.logo} alt="" fetchPriority="high" decoding="async" className="h-11 sm:h-14 md:h-16 w-auto max-w-[120px] object-contain shrink-0" />
-                <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold text-red leading-tight">দ্য তালুকদার টাইমস</h1>
+              <Link to="/" className="inline-flex items-center gap-2.5 sm:gap-4 leading-none max-w-full">
+                <img src={site.logo} alt="" fetchPriority="high" decoding="async" className="block h-11 sm:h-14 md:h-16 w-auto max-w-[96px] sm:max-w-[120px] object-contain shrink-0" />
+                <h1 className="text-xl sm:text-3xl md:text-4xl font-bold text-red leading-tight">{SITE_NAME}</h1>
               </Link>
             )
           ) : (
-            <Link to="/"><h1 className="text-3xl sm:text-5xl md:text-6xl font-bold text-red leading-tight">দ্য তালুকদার টাইমস</h1></Link>
+            <Link to="/" className="block leading-none"><h1 className="text-xl sm:text-3xl md:text-4xl font-bold text-red leading-tight">{SITE_NAME}</h1></Link>
           )}
-          <p className="text-mute mt-2.5 sm:mt-3 text-sm sm:text-base">{site?.subheading || 'আমার জীবন, আমার গল্প, আমার স্মৃতি'}</p>
+          <p className={'text-mute leading-tight text-xs sm:text-base ' + (site?.logo && site.logo_mode === 'replace' ? '-mt-1.5' : 'mt-0.5')}>{site?.subheading || SITE_TAGLINE}</p>
         </div>
         <div className="w-full md:w-[420px] lg:w-[500px] shrink-0">
           <HeaderAd site={site} />
@@ -74,17 +87,23 @@ function Layout() {
         <button className="py-2 inline-flex items-center gap-1.5" aria-label="খুঁজুন" onClick={() => setS(!s)}><Fi n="search" />খুঁজুন</button>
       </div>
       {o && <nav className="md:hidden py-2 border-b border-line flex flex-col">{nav.map(([t, l, ic]) => <NavLink key={t} to={t} end={t === '/'} className={lk} onClick={() => setO(false)}><Fi n={ic} c="text-sm" />{l}</NavLink>)}</nav>}
-      {s && <form className="py-3 flex gap-2" onSubmit={e => { e.preventDefault(); const v = (e.currentTarget.elements.namedItem('q') as HTMLInputElement).value; go('/search?q=' + encodeURIComponent(v)); setS(false) }}><input name="q" autoFocus className="inp min-w-0 flex-1" placeholder="লেখা, মানুষ বা স্মৃতি খুঁজুন…" /><button className="btn inline-flex items-center gap-1.5 shrink-0"><Fi n="search" />খুঁজুন</button></form>}
+      {s && <form className="py-3 flex gap-2" onSubmit={e => { e.preventDefault(); const v = (e.currentTarget.elements.namedItem('q') as HTMLInputElement).value; go('/search?q=' + encodeURIComponent(v)); setS(false) }}><input name="q" autoFocus className="inp min-w-0 flex-1" placeholder="সংবাদ, ব্যক্তিত্ব বা ছবি খুঁজুন…" /><button className="btn inline-flex items-center gap-1.5 shrink-0"><Fi n="search" />খুঁজুন</button></form>}
     </header>
     <main className="max-w-6xl mx-auto px-4 min-h-[60vh]"><Outlet /></main>
     <footer className="max-w-6xl mx-auto px-4 mt-16 py-6 border-t-2 border-ink text-sm text-mute flex flex-wrap justify-between gap-3">
-      <span>© দ্য তালুকদার টাইমস — সর্বস্বত্ব সংরক্ষিত</span><span className="flex flex-wrap gap-x-4 gap-y-2">{nav.map(([t, l]) => <Link key={t} to={t}>{l}</Link>)}</span></footer>
+      <span>© {SITE_NAME} — সর্বস্বত্ব সংরক্ষিত</span><span className="flex flex-wrap gap-x-4 gap-y-2">{nav.map(([t, l]) => <Link key={t} to={t}>{l}</Link>)}</span></footer>
   </div>
 }
 export default function App() {
-  return <BrowserRouter><Toasts /><Suspense fallback={<div className="max-w-6xl mx-auto p-8"><div className="shimmer h-8 w-48 mb-4" /><div className="shimmer h-40 w-full" /></div>}><Routes>
-    <Route element={<Layout />}><Route index element={<Home />} /><Route path="dinolipi" element={<Journal />} /><Route path="dinolipi/:slug" element={<Article />} />
-      <Route path="manush" element={<People />} /><Route path="manush/:slug" element={<Person />} /><Route path="smriti" element={<Memories />} /><Route path="smriti/:slug" element={<Memory />} />
+  return <BrowserRouter><Toasts /><ErrBoundary><Suspense fallback={<div className="max-w-6xl mx-auto p-8"><div className="shimmer h-8 w-48 mb-4" /><div className="shimmer h-40 w-full" /></div>}><Routes>
+    <Route element={<Layout />}><Route index element={<Home />} />
+      <Route path="news" element={<Journal />} /><Route path="news/:slug" element={<Article />} />
+      <Route path="dinolipi" element={<Journal />} /><Route path="dinolipi/:slug" element={<Article />} />
+      <Route path="people" element={<People />} /><Route path="people/:slug" element={<Person />} />
+      <Route path="manush" element={<People />} /><Route path="manush/:slug" element={<Person />} />
+      <Route path="gallery" element={<Memories />} /><Route path="gallery/:slug" element={<Memory />} />
+      <Route path="smriti" element={<Memories />} /><Route path="smriti/:slug" element={<Memory />} />
       <Route path="search" element={<Search />} /><Route path="about" element={<About />} /><Route path="*" element={<NotFound />} /></Route>
-    <Route path="admin/login" element={<Login />} /><Route path="admin" element={<Admin />} /></Routes></Suspense></BrowserRouter>
+    <Route path="photocard" element={<Photocard />} />
+    <Route path="admin/login" element={<Login />} /><Route path="admin" element={<Admin />} /></Routes></Suspense></ErrBoundary></BrowserRouter>
 }

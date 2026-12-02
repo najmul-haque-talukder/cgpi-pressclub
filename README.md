@@ -1,4 +1,4 @@
-# আমার দিনলিপি — React + Express + MongoDB
+# কুমিল্লা সরকারি পলিটেকনিক ইনস্টিটিউট প্রেসক্লাব — React + Express + MongoDB
 1. `cp .env.example .env` → `MONGODB_URI` (MongoDB Atlas) ও `JWT_SECRET` দিন।
 2. `npm install`
 3. অ্যাডমিন তৈরি (পাসওয়ার্ড শুধু এই কমান্ডে দিন, কোথাও সংরক্ষিত হয় না; hash হয়ে DB-তে যায়):

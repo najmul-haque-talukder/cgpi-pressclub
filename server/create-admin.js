@@ -8,12 +8,12 @@ if(!process.env.MONGODB_URI){console.error('.env-এ MONGODB_URI দিন');pro
 if(!pw||pw.length<10){console.error('ADMIN_PASSWORD দিন (কমপক্ষে ১০ অক্ষর)');process.exit(1)}
 await mongoose.connect(process.env.MONGODB_URI)
 await User.findOneAndUpdate({ email }, { password_hash: await bcrypt.hash(pw, 12), role: 'admin' }, { upsert: true })
-const C = [['আমার প্রতিদিন', 'my-everyday'], ['জীবনের গল্প', 'life-stories'], ['আমার ভাবনা', 'thoughts'], ['অভিজ্ঞতা', 'experience'], ['শিক্ষা ও উপলব্ধি', 'learning'], ['ভ্রমণ', 'travel'], ['বিশেষ মুহূর্ত', 'special-moments'], ['অন্যান্য', 'others']]
+const C = [['ক্যাম্পাস', 'campus'], ['জাতীয়', 'national'], ['শিক্ষা', 'education'], ['প্রযুক্তি', 'technology'], ['খেলাধুলা', 'sports'], ['মতামত', 'opinion'], ['বিশেষ প্রতিবেদন', 'special-report'], ['অন্যান্য', 'others']]
 for (const [name, slug] of C) await Cat.updateOne({ slug }, { name, slug, type: 'journal' }, { upsert: true })
 if (process.env.SEED_DEMO) { // শুধু নমুনা — অ্যাডমিন প্যানেল থেকে মুছে ফেলুন
-    const c = await Cat.findOne({ slug: 'my-everyday' })
-    await Journal.updateOne({ slug: 'demo-journal' }, { title: '[নমুনা] একটি নমুনা দিনলিপি', excerpt: 'এটি শুধু লেআউট দেখানোর নমুনা।', content: 'নমুনা বিষয়বস্তু। এটি মুছে নিজের লেখা যোগ করুন।', category_id: c._id, visibility: 'public', status: 'published', published_at: new Date() }, { upsert: true })
-    await Person.updateOne({ slug: 'demo-person' }, { name: '[নমুনা] নমুনা ব্যক্তি', relationship: 'বন্ধু', introduction: 'নমুনা প্রোফাইল।', biography: 'নমুনা জীবনী — প্রকৃত তথ্য নয়।', visibility: 'public' }, { upsert: true })
-    await Memory.updateOne({ slug: 'demo-memory' }, { title: '[নমুনা] নমুনা স্মৃতি', description: 'নমুনা স্মৃতি।', event_date: new Date(), visibility: 'public' }, { upsert: true })
+    const c = await Cat.findOne({ slug: 'campus' })
+    await Journal.updateOne({ slug: 'demo-news' }, { title: '[নমুনা] কুমিল্লা সরকারি পলিটেকনিক ইনস্টিটিউট প্রেসক্লাবের নমুনা সংবাদ', excerpt: 'এটি শুধু লেআউট দেখানোর নমুনা সংবাদ।', content: 'নমুনা বিষয়বস্তু। এটি মুছে নিজের সংবাদ যোগ করুন।', category_id: c._id, visibility: 'public', status: 'published', published_at: new Date() }, { upsert: true })
+    await Person.updateOne({ slug: 'demo-member' }, { name: '[নমুনা] নমুনা সদস্য', relationship: 'সাংবাদিক', introduction: 'নমুনা প্রোফাইল।', biography: 'নমুনা পরিচিতি — প্রকৃত তথ্য নয়।', visibility: 'public' }, { upsert: true })
+    await Memory.updateOne({ slug: 'demo-gallery' }, { title: '[নমুনা] নমুনা গ্যালারি', description: 'নমুনা ছবি।', event_date: new Date(), visibility: 'public' }, { upsert: true })
 }
 console.log('সম্পন্ন:', email); process.exit(0)
